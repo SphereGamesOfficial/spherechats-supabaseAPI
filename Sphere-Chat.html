@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080f20">
+<title>Sphere Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080f20;--side:#0b1426;--panel:#101b31;--panel2:#14223d;--line:#243653;--blue:#3478f6;--bright:#4c8dff;--text:#f3f7ff;--muted:#93a4bf;--green:#43d49a;--red:#ff7783}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#3478f629,transparent 48%),var(--bg);color:var(--text);font-family:Inter,sans-serif}button,input{font:inherit}button{cursor:pointer}
+.app{width:min(1200px,100%);height:min(850px,100vh);min-height:620px;margin:0 auto;display:grid;grid-template-columns:285px 1fr;background:#0d172a;border:1px solid var(--line);box-shadow:0 25px 90px #0008;overflow:hidden}
+.sidebar{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;padding:23px 22px 26px}.logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#4c91ff,#1451c9);box-shadow:0 8px 24px #2468e966;font:800 23px Outfit}.brandname{font:700 23px Outfit;letter-spacing:-.7px}.brandname span{color:var(--bright)}
+.searchbox{padding:0 15px 18px}.searchbox input,.fieldinput{width:100%;background:#111e33;border:1px solid #2a3d5d;color:white;padding:11px 12px;border-radius:9px;outline:0;font-size:12px}.searchbox input:focus,.fieldinput:focus{border-color:var(--bright)}
+.sectionhead{padding:8px 18px 9px;color:#7185a4;font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.iconbtn{background:#17243a;border:1px solid #2a3d59;color:#a9c8ff;border-radius:8px;width:25px;height:25px;font-size:16px;line-height:1}
+.navitem,.frienditem{margin:2px 10px;padding:10px;border-radius:10px;display:flex;align-items:center;gap:10px;color:#c0cde0;font-size:12px;cursor:pointer;border:1px solid transparent}
+.navitem:hover,.frienditem:hover{background:#14233c}.navitem.active,.frienditem.active{background:#172b4c;border-color:#294c7f;color:white}
+.navicon{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:#1c3153;color:#8eb7ff;font-size:15px;flex:0 0 28px}
+.friendlist{overflow:auto;min-height:40px}.frienditem{margin-left:10px;margin-right:10px;padding:8px}.friend-avatar,.avatar{width:31px;height:31px;flex:0 0 31px;border-radius:50%;display:grid;place-items:center;background:#1c3d70;color:#c4dcff;font-size:11px;font-weight:800}
+.friend-meta{min-width:0;flex:1}.friend-meta strong{display:block;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.friend-meta small{display:block;color:#7e91ad;font-size:10px;margin-top:3px}.badgecount{font-size:9px;background:var(--blue);border-radius:20px;padding:3px 6px;color:white}
+.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding:13px 15px;display:flex;align-items:center;gap:9px}.sidebottom .friend-meta{min-width:0}.sidebottom button{margin-left:auto}
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}.topbar{height:72px;flex:0 0 72px;padding:0 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.topbar h1{font:700 18px Outfit;margin:0}.topbar p{margin:4px 0 0;color:var(--muted);font-size:10px}.topright{display:flex;align-items:center;gap:9px}.status{font-size:10px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#6e7d94;margin-right:5px}.dot.on{background:var(--green);box-shadow:0 0 9px #43d49a88}
+.view{display:none;flex:1;min-height:0}.view.active{display:flex;flex-direction:column}.welcome{margin:auto;text-align:center;max-width:360px;padding:25px;color:var(--muted);font-size:12px;line-height:1.7}.welcome .big{font-size:38px;margin-bottom:10px}.welcome strong{color:#eaf2ff;font:700 20px Outfit}
+.messages{flex:1;min-height:0;overflow:auto;padding:22px 25px;display:flex;flex-direction:column;gap:13px}.msg{max-width:min(78%,560px);align-self:flex-start;animation:pop .16s ease}.msg.mine{align-self:flex-end}.msgmeta{font-size:10px;color:#a9c8ff;margin:0 0 5px 3px;display:flex;gap:8px}.msgmeta time{color:#7185a1}.msg.mine .msgmeta{justify-content:flex-end}.bubble{background:#17243a;border:1px solid #263a59;padding:10px 13px;border-radius:4px 14px 14px 14px;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.mine .bubble{background:#1b4fa7;border-color:#2866c7;border-radius:14px 4px 14px 14px}
+.composerwrap{padding:14px 20px 18px;border-top:1px solid var(--line)}.composer{display:flex;gap:9px;padding:7px;background:#111e33;border:1px solid #2a3d5d;border-radius:12px}.composer:focus-within{border-color:var(--bright);box-shadow:0 0 0 3px #3478f61c}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:7px;font-size:12px}.send,.primary{border:0;border-radius:9px;background:var(--blue);color:white;font-size:11px;font-weight:800;padding:0 17px}.send:hover,.primary:hover{background:var(--bright)}button:disabled{opacity:.5;cursor:wait}
+.panelcontent{padding:25px;overflow:auto}.paneltitle{font:700 22px Outfit;margin:0 0 6px}.subtext{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 20px}.rowform{display:flex;gap:9px;max-width:560px}.rowform input{flex:1;min-width:0}.primary{padding:11px 15px}.resultlist{margin-top:18px;max-width:650px;display:flex;flex-direction:column;gap:8px}.person{display:flex;align-items:center;gap:11px;padding:12px;background:#111e33;border:1px solid #253957;border-radius:11px}.person .friend-meta strong{font-size:12px}.person .actions{margin-left:auto;display:flex;gap:6px}.softbtn{background:#1a2b48;border:1px solid #304968;color:#c5d8f5;padding:8px 10px;border-radius:8px;font-size:10px}.softbtn:hover{border-color:#6098f4}.softbtn.good{background:#173c39;border-color:#24685b;color:#9ef0cf}.softbtn.bad{color:#ffb0b8}.empty{color:#7588a5;font-size:11px;padding:15px 2px}.notice{color:#9bb1d0;font-size:11px;min-height:18px;margin-top:10px}
+.authscreen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:#070d1bf2}.authcard{width:min(100%,420px);padding:29px;border-radius:18px;background:#101c32;border:1px solid #2a3d5d;box-shadow:0 25px 80px #0009}.authcard .brand{padding:0;margin-bottom:23px}.authcard h2{font:700 24px Outfit;margin:0 0 7px}.authcard>p{color:var(--muted);font-size:11px;line-height:1.6;margin:0 0 20px}.fieldlabel{display:block;color:#b8c7dc;font-size:10px;font-weight:700;margin:13px 0 6px}.authcard .fieldinput{padding:12px}.primary.full{width:100%;margin-top:18px;padding:13px}.switchline{text-align:center;color:var(--muted);font-size:10px;margin-top:15px}.linkbtn{background:none;border:0;color:#83b2ff;font-weight:700;font-size:10px}.authnotice{color:var(--red);font-size:10px;line-height:1.5;min-height:17px;margin-top:9px}
+.mobilehead{display:none}
+@keyframes pop{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.app{height:100vh;min-height:0;grid-template-columns:1fr;border:0}.sidebar{display:none}.topbar{height:64px;flex-basis:64px;padding:0 14px}.messages{padding:16px 12px}.composerwrap{padding:11px 10px 14px}.msg{max-width:88%}.panelcontent{padding:19px 14px}.rowform{flex-wrap:wrap}.rowform input{flex-basis:100%}.topright .status{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar">
+  <div class="brand"><div class="logo">S</div><div class="brandname">Sphere<span>Chat</span></div></div>
+  <div class="searchbox"><input id="sideSearch" placeholder="Search your friends…" aria-label="Search friends"></div>
+  <div class="sectionhead">Messages</div>
+  <div id="friendList" class="friendlist"><div class="empty" style="padding:10px 18px">Your friends will appear here.</div></div>
+  <div class="sectionhead" style="margin-top:12px">Social</div>
+  <div class="navitem active" data-view="friends"><span class="navicon">♙</span>Find friends</div>
+  <div class="navitem" data-view="requests"><span class="navicon">＋</span>Friend requests <span id="requestCount" class="badgecount" hidden>0</span></div>
+  <div class="sidebottom"><div class="avatar" id="myAvatar">S</div><div class="friend-meta"><strong id="myName">Not signed in</strong><small id="myHandle">@username</small></div><button class="iconbtn" id="logoutBtn" title="Sign out">↪</button></div>
+ </aside>
+ <main class="main">
+  <header class="topbar"><div><h1 id="topTitle">Find friends</h1><p id="topSubtitle">Find people by their unique username</p></div><div class="topright"><span class="status"><i class="dot" id="liveDot"></i><span id="liveText">Offline</span></span></div></header>
+  <section class="view active" id="view-friends"><div class="panelcontent"><h2 class="paneltitle">Find your people.</h2><p class="subtext">Search someone's exact Sphere username, then send them a friend request.</p><form class="rowform" id="searchForm"><input class="fieldinput" id="usernameSearch" placeholder="Enter a username (without @)" maxlength="24" autocomplete="off"><button class="primary" type="submit">Search</button></form><div id="searchNotice" class="notice"></div><div id="searchResults" class="resultlist"></div></div></section>
+  <section class="view" id="view-requests"><div class="panelcontent"><h2 class="paneltitle">Friend requests</h2><p class="subtext">Accept requests to add people to your friends list.</p><div id="requestResults" class="resultlist"><div class="empty">Loading requests…</div></div></div></section>
+  <section class="view" id="view-chat"><div class="messages" id="messages"><div class="welcome"><div class="big">💬</div><strong>Your conversation starts here</strong><br>Send a message to say hello.</div></div><div class="composerwrap"><form class="composer" id="messageForm"><input id="messageInput" placeholder="Write a message…" maxlength="2000" autocomplete="off" disabled><button class="send" id="sendBtn" disabled>Send</button></form></div></section>
+ </main>
+</div>
+
+<section class="authscreen" id="authScreen">
+ <form class="authcard" id="authForm">
+  <div class="brand"><div class="logo">S</div><div class="brandname">Sphere<span>Chat</span></div></div>
+  <h2 id="authTitle">Welcome to Sphere Chat</h2><p id="authDesc">Create an account with your email. After that, you can log in using your username and password.</p>
+  <div id="signupFields">
+   <label class="fieldlabel" for="displayName">Display name</label><input class="fieldinput" id="displayName" maxlength="32" placeholder="Your name" autocomplete="name">
+   <label class="fieldlabel" for="newUsername">Username</label><input class="fieldinput" id="newUsername" maxlength="24" placeholder="e.g. skyblue_27" autocomplete="username" autocapitalize="none">
+   <label class="fieldlabel" for="email">Email address</label><input class="fieldinput" id="email" type="email" placeholder="you@example.com" autocomplete="email">
+  </div>
+  <div id="loginFields" hidden><label class="fieldlabel" for="loginUsername">Username</label><input class="fieldinput" id="loginUsername" maxlength="24" placeholder="Your Sphere username" autocomplete="username" autocapitalize="none"></div>
+  <label class="fieldlabel" for="password">Password</label><input class="fieldinput" id="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+  <button class="primary full" id="authSubmit" type="submit">Create account</button><div id="authNotice" class="authnotice"></div>
+  <div class="switchline"><span id="switchPrompt">Already have an account?</span> <button type="button" class="linkbtn" id="switchAuth">Log in</button></div>
+ </form>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/*
+  CONFIGURATION:
+  Paste your Supabase Project URL and publishable (anon) key here.
+  Username/password login uses the Supabase Edge Function named "username-login".
+  Do not put a service_role / secret key in this browser file.
+*/
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";
+
+const $ = id => document.getElementById(id);
+let db, me, isSignup = true, currentFriend = null, activeChannel = null, friends = [], requestChannel = null;
+let messageIds = new Set(), messageSubscription = null;
+
+function note(id, text, error=false){$(id).textContent=text||"";$(id).style.color=error?"#ff9aa4":"";}
+function cleanUsername(s){return s.trim().replace(/^@/,"").toLowerCase();}
+function validUsername(s){return /^[a-z0-9_]{3,24}$/.test(s);}
+function initials(s){return (s||"?").trim().slice(0,1).toUpperCase();}
+function setLive(on,text){$("liveDot").classList.toggle("on",!!on);$("liveText").textContent=text;}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toggleAuth(signup){isSignup=signup;$("signupFields").hidden=!signup;$("loginFields").hidden=signup;$("authTitle").textContent=signup?"Welcome to Sphere Chat":"Log in to Sphere Chat";$("authDesc").textContent=signup?"Create an account with your email. After that, log in using your username and password.":"Enter your Sphere username and password. Your email stays private."; $("authSubmit").textContent=signup?"Create account":"Log in";$("switchPrompt").textContent=signup?"Already have an account?":"New to Sphere Chat?";$("switchAuth").textContent=signup?"Log in":"Create an account";$("password").autocomplete=signup?"new-password":"current-password";note("authNotice","");}
+$("switchAuth").onclick=()=>toggleAuth(!isSignup);
+document.querySelectorAll(".navitem").forEach(el=>el.addEventListener("click",()=>showView(el.dataset.view)));
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$("view-"+name).classList.add("active");document.querySelectorAll(".navitem").forEach(n=>n.classList.toggle("active",n.dataset.view===name));const titles={friends:["Find friends","Find people by their unique username"],requests:["Friend requests","Manage the people who want to connect"],chat:[currentFriend?.display_name||currentFriend?.username||"Conversation","Private conversation"]};$("topTitle").textContent=titles[name][0];$("topSubtitle").textContent=titles[name][1];}
+async function callUsernameLogin(username,password){
+  const response=await fetch(SUPABASE_URL+"/functions/v1/username-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_ANON_KEY,"Authorization":"Bearer "+SUPABASE_ANON_KEY},body:JSON.stringify({username,password})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"Could not log in. Check your username and password.");
+  if(!result.access_token||!result.refresh_token)throw new Error("Login service returned an invalid session.");
+  const {data,error}=await db.auth.setSession({access_token:result.access_token,refresh_token:result.refresh_token});
+  if(error)throw error;return data.user;
+}
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!db)return;const btn=$("authSubmit");btn.disabled=true;note("authNotice","Please wait…");
+ try{
+  const password=$("password").value;
+  if(password.length<8)throw new Error("Your password must be at least 8 characters.");
+  if(isSignup){
+   const username=cleanUsername($("newUsername").value),display_name=$("displayName").value.trim(),email=$("email").value.trim();
+   if(!validUsername(username))throw new Error("Username must be 3–24 characters using lowercase letters, numbers, or underscores.");
+   if(!display_name)throw new Error("Please enter a display name.");
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{username,display_name}}});if(error)throw error;
+   if(data.session){await enterApp(data.user);}else{note("authNotice","Account created! Check your email to confirm, then log in with your username and password.");}
+  }else{
+   const username=cleanUsername($("loginUsername").value);if(!validUsername(username))throw new Error("Enter a valid username.");
+   await callUsernameLogin(username,password);
+  }
+ }catch(err){note("authNotice",err.message||"Something went wrong.",true);}finally{btn.disabled=false;}
+});
+async function enterApp(user){
+ me=user;$("authScreen").hidden=true;const {data:profile}=await db.from("profiles").select("username,display_name").eq("id",me.id).maybeSingle();
+ if(!profile){note("authNotice","Your profile is still being created. Please refresh in a moment.",true);$("authScreen").hidden=false;return;}
+ me.profile=profile;$("myName").textContent=profile.display_name;$("myHandle").textContent="@"+profile.username;$("myAvatar").textContent=initials(profile.display_name);
+ await Promise.all([loadFriends(),loadRequests()]);
+ await subscribeFriendChanges();setLive(true,"Connected");
+ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){location.reload();}});
+}
+function personCard(profile,buttonHtml){return `<div class="person" data-person="${esc(profile.id)}"><div class="friend-avatar">${esc(initials(profile.display_name||profile.username))}</div><div class="friend-meta"><strong>${esc(profile.display_name||profile.username)}</strong><small>@${esc(profile.username)}</small></div><div class="actions">${buttonHtml||""}</div></div>`;}
+async function loadFriends(){
+ const {data,error}=await db.from("friends").select("friend_id,profile:profiles!friends_friend_id_fkey(id,username,display_name)").eq("user_id",me.id);
+ if(error)throw error;friends=(data||[]).map(x=>x.profile).filter(Boolean);
+ const list=$("friendList");list.innerHTML= friends.length?friends.map(p=>`<div class="frienditem" data-friend="${esc(p.id)}"><div class="friend-avatar">${esc(initials(p.display_name||p.username))}</div><div class="friend-meta"><strong>${esc(p.display_name||p.username)}</strong><small>@${esc(p.username)}</small></div></div>`).join(""):'<div class="empty" style="padding:10px 18px">No friends yet. Find someone!</div>';
+ list.querySelectorAll("[data-friend]").forEach(el=>el.onclick=()=>openChat(friends.find(p=>p.id===el.dataset.friend)));
+ $("sideSearch").oninput=e=>{const q=e.target.value.toLowerCase();list.querySelectorAll("[data-friend]").forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(q));};
+}
+async function loadRequests(){
+ const {data,error}=await db.from("friend_requests").select("id,sender_id,profile:profiles!friend_requests_sender_id_fkey(id,username,display_name)").eq("receiver_id",me.id).eq("status","pending");
+ if(error)throw error;const rows=data||[];$("requestCount").hidden=!rows.length;$("requestCount").textContent=rows.length;
+ $("requestResults").innerHTML=rows.length?rows.map(r=>personCard(r.profile,`<button class="softbtn good" data-accept="${r.id}">Accept</button><button class="softbtn bad" data-decline="${r.id}">Decline</button>`)).join(""):'<div class="empty">You have no pending friend requests.</div>';
+ $("requestResults").querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>respondRequest(b.dataset.accept,"accepted"));
+ $("requestResults").querySelectorAll("[data-decline]").forEach(b=>b.onclick=()=>respondRequest(b.dataset.decline,"declined"));
+}
+async function respondRequest(id,status){
+ const {error}=await db.from("friend_requests").update({status}).eq("id",id);if(error){alert(error.message);return;}
+ if(status==="accepted"){const {error:rpcError}=await db.rpc("accept_friend_request",{request_id:id});if(rpcError){alert(rpcError.message);return;}}
+ await Promise.all([loadRequests(),loadFriends()]);
+}
+$("searchForm").onsubmit=async e=>{
+ e.preventDefault();const q=cleanUsername($("usernameSearch").value);$("searchResults").innerHTML="";note("searchNotice","Searching…");
+ if(!validUsername(q)){note("searchNotice","Use a username with 3–24 letters, numbers, or underscores.",true);return;}
+ const {data,error}=await db.from("profiles").select("id,username,display_name").eq("username",q).maybeSingle();
+ if(error){note("searchNotice",error.message,true);return;}if(!data){note("searchNotice","No user found with that username.");return;}if(data.id===me.id){note("searchNotice","That's your own account.");return;}
+ const {data:existing}=await db.from("friends").select("friend_id").eq("user_id",me.id).eq("friend_id",data.id).maybeSingle();
+ if(existing){note("searchNotice","You're already friends.");return;}
+ const {data:pending}=await db.from("friend_requests").select("id,status,sender_id").or(`and(sender_id.eq.${me.id},receiver_id.eq.${data.id}),and(sender_id.eq.${data.id},receiver_id.eq.${me.id})`).eq("status","pending");
+ let action='<button class="softbtn" data-add="'+esc(data.id)+'">Add friend</button>';
+ if(pending?.length)action='<span class="status">Request pending</span>';
+ $("searchResults").innerHTML=personCard(data,action);
+ const add=$("searchResults").querySelector("[data-add]");if(add)add.onclick=async()=>{add.disabled=true;const {error}=await db.from("friend_requests").insert({sender_id:me.id,receiver_id:data.id});if(error){alert(error.message);add.disabled=false;}else{add.textContent="Request sent";add.disabled=true;}};
+ note("searchNotice","Found "+data.display_name+".");
+};
+async function openChat(friend){
+ if(!friend)return;currentFriend=friend;showView("chat");$("topTitle").textContent=friend.display_name||friend.username;$("topSubtitle").textContent="@"+friend.username;$("messageInput").disabled=false;$("sendBtn").disabled=false;
+ if(messageSubscription){await db.removeChannel(messageSubscription);messageSubscription=null;}messageIds.clear();
+ const {data:conversation,error}=await db.rpc("get_or_create_conversation",{other_user_id:friend.id});
+ if(error){$("messages").innerHTML=`<div class="welcome">${esc(error.message)}</div>`;return;}activeChannel=conversation;
+ await loadConversationMessages();
+ messageSubscription=db.channel("dm:"+conversation).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation},payload=>renderMessage(payload.new)).subscribe(s=>{if(s==="SUBSCRIBED")setLive(true,"Live");else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT")setLive(false,"Reconnecting…");});
+}
+async function loadConversationMessages(){
+ const {data,error}=await db.from("messages").select("id,sender_id,content,created_at").eq("conversation_id",activeChannel).order("created_at",{ascending:true}).limit(100);
+ if(error){$("messages").innerHTML=`<div class="welcome">${esc(error.message)}</div>`;return;}
+ $("messages").innerHTML="";messageIds.clear();if(!data.length)$("messages").innerHTML='<div class="welcome"><div class="big">👋</div><strong>Say hello!</strong><br>This is a private chat between you and your friend.</div>';
+ data.forEach(renderMessage);$("messages").scrollTop=$("messages").scrollHeight;
+}
+function renderMessage(m){
+ if(messageIds.has(m.id))return;messageIds.add(m.id);const empty=$("messages").querySelector(".welcome");if(empty)empty.remove();
+ const mine=m.sender_id===me.id,el=document.createElement("div");el.className="msg"+(mine?" mine":"");const d=new Date(m.created_at);
+ el.innerHTML=`<div class="msgmeta"><strong>${mine?"You":esc(currentFriend?.display_name||currentFriend?.username||"Friend")}</strong><time>${d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</time></div><div class="bubble">${esc(m.content)}</div>`;
+ $("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight;
+}
+$("messageForm").onsubmit=async e=>{
+ e.preventDefault();const content=$("messageInput").value.trim();if(!content||!activeChannel)return;$("sendBtn").disabled=true;
+ const {error}=await db.from("messages").insert({conversation_id:activeChannel,sender_id:me.id,content});
+ if(error)alert("Message failed: "+error.message);else $("messageInput").value="";$("sendBtn").disabled=false;$("messageInput").focus();
+};
+async function subscribeFriendChanges(){
+ if(requestChannel)await db.removeChannel(requestChannel);
+ requestChannel=db.channel("social:"+me.id).on("postgres_changes",{event:"*",schema:"public",table:"friend_requests",filter:"receiver_id=eq."+me.id},()=>loadRequests()).on("postgres_changes",{event:"INSERT",schema:"public",table:"friends",filter:"user_id=eq."+me.id},()=>loadFriends()).subscribe();
+}
+$("logoutBtn").onclick=async()=>{await db.auth.signOut();};
+async function init(){
+ if(SUPABASE_URL.startsWith("YOUR_")||SUPABASE_ANON_KEY.startsWith("YOUR_")){note("authNotice","Setup needed: add your Supabase project URL and publishable/anon key in this HTML file.",true);return;}
+ try{db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session?.user)await enterApp(session.user);else setLive(false,"Sign in to connect");}
+ catch(e){note("authNotice",e.message,true);}
+}
+init();
+</script>
+</body>
+</html>
